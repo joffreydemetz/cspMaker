@@ -2,7 +2,7 @@
 
 All notable changes to `jdz/cspmaker`. Versions follow [semantic versioning](https://semver.org/).
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-20)
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.
 

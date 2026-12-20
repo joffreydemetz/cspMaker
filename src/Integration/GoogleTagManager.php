@@ -18,11 +18,17 @@ use JDZ\CspMaker\Policy;
  */
 final class GoogleTagManager implements Integration
 {
+    /**
+     * {@inheritDoc}
+     */
     public function name(): string
     {
         return 'googleTagManager';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function apply(Policy $policy, array $options = []): void
     {
         $policy

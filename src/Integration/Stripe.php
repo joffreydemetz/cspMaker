@@ -18,11 +18,17 @@ use JDZ\CspMaker\Policy;
  */
 final class Stripe implements Integration
 {
+    /**
+     * {@inheritDoc}
+     */
     public function name(): string
     {
         return 'stripe';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function apply(Policy $policy, array $options = []): void
     {
         $policy

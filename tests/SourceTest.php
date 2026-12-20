@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace JDZ\CspMaker\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,6 +18,7 @@ final class SourceTest extends TestCase
             'bare self' => ['self', "'self'"],
             'uppercase bare keyword' => ['UNSAFE-INLINE', "'unsafe-inline'"],
             'padded bare keyword' => ['  self  ', "'self'"],
+            'form feed around a keyword is whitespace on every PHP version' => ["\fself\f", "'self'"],
             'quoted keyword kept' => ["'self'", "'self'"],
             // browsers match keywords case-insensitively: 'SELF' was kept as is, beside 'self'
             'quoted uppercase keyword lowercased' => ["'SELF'", "'self'"],
@@ -77,6 +78,7 @@ final class SourceTest extends TestCase
             'interior tab' => ["a.example.com\tb.example.com", 'a.example.com\tb.example.com'],
             'interior NUL byte' => ["cdn.example.com\0evil", 'cdn.example.com\000evil'],
             'trailing DEL' => ["cdn.example.com\x7F", 'cdn.example.com\177'],
+            'interior form feed' => ["a.example.com\fb.example.com", 'a.example.com\fb.example.com'],
         ];
     }
 

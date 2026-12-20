@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace JDZ\CspMaker\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use JDZ\CspMaker\Directives;
 use JDZ\CspMaker\Policy;
 use JDZ\CspMaker\Exception\CspMakerException;
 
@@ -17,6 +18,11 @@ final class PolicyTest extends TestCase
 
         $this->assertStringContainsString("script-src 'self';", (string) $policy);
         $this->assertStringContainsString("img-src 'self' data:;", (string) $policy);
+    }
+
+    public function testAFormFeedAroundADirectiveNameIsWhitespaceOnEveryPhpVersion(): void
+    {
+        $this->assertSame('script-src', Directives::canonical("\fscript-src\f"));
     }
 
     public static function unknownDirectiveProvider(): array
@@ -391,6 +397,10 @@ final class PolicyTest extends TestCase
                 [], 'script-src', 'https://cdn.example.com',
                 'script-src https://cdn.example.com;',
             ],
+            "the seed leaves out 'unsafe-inline', 'unsafe-eval' and 'strict-dynamic'" => [
+                ['default-src' => ['self', 'unsafe-inline', 'unsafe-eval', 'strict-dynamic', 'data']], 'script-src', 'https://cdn.example.com',
+                "default-src 'self' 'strict-dynamic' 'unsafe-eval' 'unsafe-inline' data:; script-src 'self' data: https://cdn.example.com;",
+            ],
             'an existing directive is not re-seeded' => [
                 ['default-src' => 'self', 'script-src' => 'https://a.example.com'], 'script-src', 'https://b.example.com',
                 "default-src 'self'; script-src 'self' https://a.example.com https://b.example.com;",
@@ -455,6 +465,34 @@ final class PolicyTest extends TestCase
             ],
             $policy->lint()
         );
+    }
+
+    public static function obsoleteDirectiveProvider(): array
+    {
+        return [
+            'prefetch-src' => [
+                ['prefetch-src' => 'self'],
+                ['prefetch-src was removed from the CSP specification — browsers ignore it.'],
+            ],
+            'block-all-mixed-content' => [
+                ['block-all-mixed-content' => true],
+                ['block-all-mixed-content is deprecated — upgrade-insecure-requests covers it.'],
+            ],
+            'report-uri alone' => [
+                ['report-uri' => '/csp-report'],
+                ['report-uri is deprecated — add report-to next to it (keep report-uri for the browsers without report-to).'],
+            ],
+            'report-uri next to report-to is clean' => [
+                ['report-uri' => '/csp-report', 'report-to' => 'csp'],
+                [],
+            ],
+        ];
+    }
+
+    #[DataProvider('obsoleteDirectiveProvider')]
+    public function testLintWarnsOnAnObsoleteDirective(array $policy, array $expected): void
+    {
+        $this->assertSame($expected, (new Policy(['default-src' => 'self', 'object-src' => 'none'] + $policy))->lint());
     }
 
     public function testLintWarnsOnAnEmptyReportTo(): void

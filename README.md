@@ -12,8 +12,9 @@ recipes** that know every directive a service touches.
 composer require jdz/cspmaker
 ```
 
-Requires PHP 8.2+. Zero runtime dependencies (`symfony/yaml` is only needed for
-`CspBuilder::fromYaml()`).
+Requires PHP 8.2+, tested on 8.2 to 8.6; version 2.0.0 will require PHP 8.5 (see
+[UPGRADE.md](UPGRADE.md)). Zero runtime dependencies (`symfony/yaml` ^7.4.23 is only
+needed for `CspBuilder::fromYaml()`).
 
 ## Three ways in, one header out
 
@@ -58,6 +59,23 @@ integrations:
 
 `fromArray()` accepts the same structured shape, or a flat `directive => sources` map.
 
+Config rules:
+
+- A directive takes a string (`"'self' data:"`, split on spaces) or a list of strings. A nested
+  list throws. An int or a float is taken as its string (`report-to: 1`).
+- A standalone directive (`upgrade-insecure-requests`) is on with `true`, `null` or any value,
+  off with `false` (or an empty string or list).
+- `integrations` is a list of names or `name: options` entries, or a map `name: options`:
+  `null` / `true` = the recipe's defaults, `false` = skip it, a list = its options, any other
+  value = its first option (`matomo: piwik.example.com`).
+
+```yaml
+integrations:
+  matomo: { host: piwik.example.com }
+  googleFonts: true
+  youtube: false
+```
+
 ### 3. Named integration recipes
 
 `matomo($host)`, `googleFonts()`, `googleAnalytics()`, `googleTagManager()`,
@@ -69,19 +87,33 @@ registering it:
 CspBuilder::create()->registerIntegration(new MyWidget())->with('my-widget');
 ```
 
+## The rest of the builder
+
+- `add($directive, $sources)` keeps what is there, `set()` replaces it, `remove($directive)`
+  drops a directive and `remove($directive, $sources)` only those sources.
+- `lockedDownDefaults()` — `default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'`.
+- `allowInline(...$directives)` adds `'unsafe-inline'` (default: `script-src` and `style-src`),
+  `allowEval(...$directives)` adds `'unsafe-eval'` (default: `script-src`).
+- `upgradeInsecureRequests($on = true)`, `reportUri($uri)`, `reportTo($group)`.
+- `with($name, $options)` applies a registered recipe by name; `integrations($list)` takes the
+  config forms above.
+- `policy()` returns the live `Policy`: `has()`, `get()` (the collapsed tokens of a directive),
+  `covers()` (set, or a fetch directive backed by `default-src`), `toArray()`, `lint()`, `build()`.
+  A `Policy` is mutable; a policy given to two builders is shared (clone it to fork).
+
 ## Niceties
 
 - **Short aliases** — `script` ↔ `script-src`, `img` ↔ `img-src`, …
 - **Token normalization** — `self` → `'self'`, `data` → `data:`, nonces/hashes quoted.
 - **Validation** — adding a source to a misspelled directive throws instead of silently vanishing.
 - **`'none'` collapse**, dedup, and a stable canonical render order.
-- **`default-src` seeding** — a fetch directive created on the fly by `add()`, an integration or `allowInline()` starts from `default-src`'s sources (creating `script-src` would otherwise stop the `default-src` fallback and block the site's own scripts). Not with `set()`, not when `'none'` is added, not for `base-uri` / `form-action` / `frame-ancestors`, and only once `default-src` is there.
+- **`default-src` seeding** — a fetch directive created on the fly by `add()`, an integration or `allowInline()` starts from `default-src`'s sources (creating `script-src` would otherwise stop the `default-src` fallback and block the site's own scripts). Not with `set()`, not when `'none'` is added, not for `base-uri` / `form-action` / `frame-ancestors`, and only once `default-src` is there. The seed never carries `'unsafe-inline'`, `'unsafe-eval'` or `'strict-dynamic'`.
 - **`report-to`** names one reporting group: the last one given.
-- **`lint()`** — advisories: missing `default-src`; a fetch directive without `'self'` while `default-src` has it; `'unsafe-inline'`, and `'unsafe-inline'` next to a nonce or hash; unconstrained `object-src`; a directive present but empty (`report-to` included).
+- **`lint()`** — advisories: missing `default-src`; a fetch directive without `'self'` while `default-src` has it; `'unsafe-inline'`, and `'unsafe-inline'` next to a nonce or hash; unconstrained `object-src`; a directive present but empty (`report-to` included); `prefetch-src` (removed from the specification), `block-all-mixed-content` (deprecated), `report-uri` without `report-to`.
 
 ## Changelog
 
-- **1.1.2** (2026-10-11) — a fetch directive created on the fly starts from `default-src`'s sources (it started empty: an integration or `allowInline()` blocked the site's own scripts; see *Niceties*); `report-to` keeps one group, the last given (several were emitted); `lint()` warns on a fetch directive without `'self'` while `default-src` has it, on `'unsafe-inline'` next to a nonce or hash, and on an empty `report-to`.
+See [CHANGELOG.md](CHANGELOG.md). Upgrading to 2.0.0: [UPGRADE.md](UPGRADE.md).
 
 ## Used by
 

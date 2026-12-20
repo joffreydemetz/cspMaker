@@ -52,6 +52,12 @@ final class Source
     private const HASH_PREFIXES = ['nonce-', 'sha256-', 'sha384-', 'sha512-'];
 
     /**
+     * What trim() strips around a source or a directive name: the default list plus
+     * the form feed, as PHP 8.6 does, so every PHP version behaves the same.
+     */
+    public const WHITESPACE = " \n\r\t\v\0\f";
+
+    /**
      * Reject a token that could break out of its directive: `;` ends the
      * directive, `,` starts a second policy, a control character splits or
      * corrupts the header.
@@ -75,7 +81,7 @@ final class Source
      */
     public static function normalize(string $source): string
     {
-        $source = trim($source);
+        $source = trim($source, self::WHITESPACE);
 
         if ('' === $source) {
             return '';
@@ -120,6 +126,7 @@ final class Source
         return $source;
     }
 
+    /** Is this normalized token 'none'? */
     public static function isNone(string $normalized): bool
     {
         return "'none'" === $normalized;

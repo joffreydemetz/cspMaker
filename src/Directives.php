@@ -124,7 +124,7 @@ final class Directives
      */
     public static function canonical(string $name): string
     {
-        $name = strtolower(trim($name));
+        $name = strtolower(trim($name, Source::WHITESPACE));
 
         if (isset(self::ALIASES[$name])) {
             $name = self::ALIASES[$name];
@@ -141,17 +141,20 @@ final class Directives
         return $name;
     }
 
+    /** Does this canonical directive take a source list (fetch directives, base-uri, form-action, frame-ancestors)? */
     public static function isSourceList(string $canonical): bool
     {
         return in_array($canonical, self::FETCH, true)
             || in_array($canonical, self::OTHER_SOURCE_LIST, true);
     }
 
+    /** Is this canonical directive a fetch directive (one that falls back to default-src)? */
     public static function isFetch(string $canonical): bool
     {
         return in_array($canonical, self::FETCH, true);
     }
 
+    /** Is this canonical directive written without a value (upgrade-insecure-requests, block-all-mixed-content)? */
     public static function isStandalone(string $canonical): bool
     {
         return in_array($canonical, self::STANDALONE, true);

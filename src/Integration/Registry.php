@@ -25,6 +25,7 @@ final class Registry
     /** @var array<string,Integration> */
     private array $integrations = [];
 
+    /** A registry holding the built-in recipes. */
     public function __construct()
     {
         foreach ([
@@ -40,12 +41,14 @@ final class Registry
         }
     }
 
+    /** Add a recipe, or replace the one with the same name. */
     public function register(Integration $integration): self
     {
         $this->integrations[$integration->name()] = $integration;
         return $this;
     }
 
+    /** Is a recipe registered under this name? */
     public function has(string $name): bool
     {
         return isset($this->integrations[$name]);

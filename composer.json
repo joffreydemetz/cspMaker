@@ -23,11 +23,11 @@
         "php": ">=8.2"
     },
     "require-dev": {
-        "symfony/yaml": "^7.4",
+        "symfony/yaml": "^7.4.23",
         "phpunit/phpunit": "^11.0"
     },
     "suggest": {
-        "symfony/yaml": "Needed only for CspBuilder::fromYaml() — array/fluent building has no dependency"
+        "symfony/yaml": "^7.4.23 (CVE-2026-123792 fixed), needed only for CspBuilder::fromYaml() — array/fluent building has no dependency"
     },
     "autoload": {
         "psr-4": {
@@ -36,7 +36,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "JDZ\\CspMaker\\Tests\\": "tests/"
         }
     },
     "scripts": {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Integration;
+namespace JDZ\CspMaker\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -20,9 +20,11 @@ final class BuiltinIntegrationsTest extends TestCase
     public static function emptyPolicyProvider(): array
     {
         return [
+            // Google's list for Analytics without Ads features (regional hosts such as
+            // region1.google-analytics.com are covered by the wildcards)
             'googleAnalytics' => [GoogleAnalytics::class, [], [
-                'connect-src' => ['https://analytics.google.com', 'https://www.google-analytics.com', 'https://www.googletagmanager.com'],
-                'img-src' => ['https://www.google-analytics.com', 'https://www.googletagmanager.com'],
+                'connect-src' => ['https://*.google-analytics.com', 'https://*.google.com', 'https://www.googletagmanager.com'],
+                'img-src' => ['https://*.google-analytics.com', 'https://www.googletagmanager.com'],
                 'script-src' => ['https://www.google-analytics.com', 'https://www.googletagmanager.com'],
             ]],
             'googleFonts' => [GoogleFonts::class, [], [
@@ -41,7 +43,8 @@ final class BuiltinIntegrationsTest extends TestCase
                 'script-src' => ['stats.example.com'],
             ]],
             'recaptcha' => [Recaptcha::class, [], [
-                'frame-src' => ['https://www.google.com'],
+                'connect-src' => ['https://www.google.com/recaptcha/'],
+                'frame-src' => ['https://recaptcha.google.com/recaptcha/', 'https://www.google.com'],
                 'script-src' => ['https://www.google.com', 'https://www.gstatic.com'],
             ]],
             'stripe' => [Stripe::class, [], [

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace JDZ\CspMaker\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -271,8 +271,8 @@ final class CspBuilderTest extends TestCase
                 . "script-src 'self' https://www.googletagmanager.com 'nonce-r4nd0m'; style-src 'self' https://fonts.googleapis.com;",
             ],
             'googleAnalytics' => ['googleAnalytics', [],
-                "default-src 'self'; connect-src 'self' https://analytics.google.com https://www.google-analytics.com https://www.googletagmanager.com; "
-                . "font-src 'self'; frame-src 'none'; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; "
+                "default-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com; "
+                . "font-src 'self'; frame-src 'none'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; "
                 . "object-src 'none'; script-src 'self' https://www.google-analytics.com https://www.googletagmanager.com 'nonce-r4nd0m'; style-src 'self';",
             ],
             'googleTagManager' => ['googleTagManager', [],
@@ -286,7 +286,7 @@ final class CspBuilderTest extends TestCase
                 . "script-src 'self' https://www.googletagmanager.com 'nonce-r4nd0m'; style-src 'self';",
             ],
             'recaptcha' => ['recaptcha', [],
-                "default-src 'self'; connect-src 'self'; font-src 'self'; frame-src https://www.google.com; "
+                "default-src 'self'; connect-src 'self' https://www.google.com/recaptcha/; font-src 'self'; frame-src https://recaptcha.google.com/recaptcha/ https://www.google.com; "
                 . "img-src 'self' data:; object-src 'none'; "
                 . "script-src 'self' https://www.google.com https://www.googletagmanager.com https://www.gstatic.com 'nonce-r4nd0m'; style-src 'self';",
             ],
@@ -477,6 +477,29 @@ final class CspBuilderTest extends TestCase
         $this->expectException(CspMakerException::class);
         $this->expectExceptionMessage('CSP config file not found: ' . $path);
         CspBuilder::fromYaml($path);
+    }
+
+    public function testFromYamlRefusesAPathWithANulByte(): void
+    {
+        $this->expectException(CspMakerException::class);
+        $this->expectExceptionMessage('CSP config file not found: csp.yml\000.txt');
+        CspBuilder::fromYaml("csp.yml\0.txt");
+    }
+
+    public function testScalarsFromAConfigAreStrings(): void
+    {
+        $this->assertSame(
+            'report-to 1; upgrade-insecure-requests;',
+            CspBuilder::fromArray(['upgrade-insecure-requests' => 1, 'report-to' => 1])->build()
+        );
+        $this->assertSame('img-src 1.5;', CspBuilder::fromArray(['img-src' => 1.5])->build());
+    }
+
+    public function testANestedListInAConfigThrows(): void
+    {
+        $this->expectException(CspMakerException::class);
+        $this->expectExceptionMessage('Invalid sources for "script-src": a string or a list of strings is expected, a nested array was given.');
+        CspBuilder::fromArray(['script-src' => [['self']]]);
     }
 
     public static function injectedTokenProvider(): array

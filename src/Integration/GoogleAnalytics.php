@@ -18,16 +18,25 @@ use JDZ\CspMaker\Policy;
  */
 final class GoogleAnalytics implements Integration
 {
+    /**
+     * {@inheritDoc}
+     */
     public function name(): string
     {
         return 'googleAnalytics';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function apply(Policy $policy, array $options = []): void
     {
+        // Google's list for Analytics without Ads features (Tag Platform CSP guide): the
+        // wildcards cover the regional hosts the hits go to (region1.google-analytics.com,
+        // *.analytics.google.com); www.google-analytics.com stays in script-src
         $policy
             ->add('script-src', ['https://www.googletagmanager.com', 'https://www.google-analytics.com'])
-            ->add('img-src', ['https://www.google-analytics.com', 'https://www.googletagmanager.com'])
-            ->add('connect-src', ['https://www.google-analytics.com', 'https://analytics.google.com', 'https://www.googletagmanager.com']);
+            ->add('img-src', ['https://*.google-analytics.com', 'https://www.googletagmanager.com'])
+            ->add('connect-src', ['https://*.google-analytics.com', 'https://*.google.com', 'https://www.googletagmanager.com']);
     }
 }

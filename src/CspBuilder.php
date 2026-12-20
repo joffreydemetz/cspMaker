@@ -29,12 +29,21 @@ class CspBuilder
     private Policy $policy;
     private Registry $registry;
 
+    /**
+     * @param  Policy|null    $policy    The policy to write into (a new one by default)
+     * @param  Registry|null  $registry  The integration recipes (the built-in ones by default)
+     */
     public function __construct(?Policy $policy = null, ?Registry $registry = null)
     {
         $this->policy = $policy ?? new Policy();
         $this->registry = $registry ?? new Registry();
     }
 
+    /**
+     * A builder on a new, empty policy.
+     *
+     * @param  Registry|null  $registry  The integration recipes (the built-in ones by default)
+     */
     public static function create(?Registry $registry = null): self
     {
         return new self(null, $registry);
@@ -63,12 +72,14 @@ class CspBuilder
     /**
      * From a YAML config file (structured or flat, same as {@see fromArray}).
      *
-     * @throws CspMakerException when the file is missing or symfony/yaml absent.
+     * @throws CspMakerException when the file is missing (or the path holds a NUL byte)
+     *                           or symfony/yaml is absent.
      */
     public static function fromYaml(string $path, ?Registry $registry = null): self
     {
-        if (!is_file($path)) {
-            throw new CspMakerException(sprintf('CSP config file not found: %s', $path));
+        // is_file() throws a ValueError on a NUL byte from PHP 8.6
+        if (str_contains($path, "\0") || !is_file($path)) {
+            throw new CspMakerException(sprintf('CSP config file not found: %s', addcslashes($path, "\0..\37\177")));
         }
 
         if (!class_exists(\Symfony\Component\Yaml\Yaml::class)) {
@@ -80,25 +91,46 @@ class CspBuilder
 
     // -- generic -----------------------------------------------------------
 
+    /**
+     * Add source(s) to a directive, keeping the existing ones ({@see Policy::add()}).
+     *
+     * @param  string|array|bool|null  $sources  See Policy::add()
+     * @throws CspMakerException  on an unknown directive or an unsafe token
+     */
     public function add(string $directive, string|array|bool|null $sources = null): self
     {
         $this->policy->add($directive, $sources);
         return $this;
     }
 
+    /**
+     * Replace a directive's source(s) ({@see Policy::set()}).
+     *
+     * @param  string|array|bool|null  $sources
+     * @throws CspMakerException  on an unknown directive or an unsafe token
+     */
     public function set(string $directive, string|array|bool|null $sources = null): self
     {
         $this->policy->set($directive, $sources);
         return $this;
     }
 
+    /**
+     * Remove a whole directive, or only the given source(s) ({@see Policy::remove()}).
+     *
+     * @param  string|array|null  $sources  null removes the directive
+     */
     public function remove(string $directive, string|array|null $sources = null): self
     {
         $this->policy->remove($directive, $sources);
         return $this;
     }
 
-    /** @param array<string,string|array|bool|null> $policy */
+    /**
+     * Merge a directive => source(s) map ({@see Policy::merge()}: an int or a float is taken as its string).
+     *
+     * @param array<string,string|int|float|array|bool|null> $policy
+     */
     public function merge(array $policy): self
     {
         $this->policy->merge($policy);
@@ -107,24 +139,44 @@ class CspBuilder
 
     // -- per-directive sugar ----------------------------------------------
 
+    /** Add sources to default-src. */
     public function defaultSrc(string ...$s): self { return $this->add('default-src', $s); }
+    /** Add sources to script-src. */
     public function scriptSrc(string ...$s): self { return $this->add('script-src', $s); }
+    /** Add sources to style-src. */
     public function styleSrc(string ...$s): self { return $this->add('style-src', $s); }
+    /** Add sources to img-src. */
     public function imgSrc(string ...$s): self { return $this->add('img-src', $s); }
+    /** Add sources to font-src. */
     public function fontSrc(string ...$s): self { return $this->add('font-src', $s); }
+    /** Add sources to connect-src. */
     public function connectSrc(string ...$s): self { return $this->add('connect-src', $s); }
+    /** Add sources to frame-src. */
     public function frameSrc(string ...$s): self { return $this->add('frame-src', $s); }
+    /** Add sources to child-src. */
     public function childSrc(string ...$s): self { return $this->add('child-src', $s); }
+    /** Add sources to media-src. */
     public function mediaSrc(string ...$s): self { return $this->add('media-src', $s); }
+    /** Add sources to object-src. */
     public function objectSrc(string ...$s): self { return $this->add('object-src', $s); }
+    /** Add sources to manifest-src. */
     public function manifestSrc(string ...$s): self { return $this->add('manifest-src', $s); }
+    /** Add sources to worker-src. */
     public function workerSrc(string ...$s): self { return $this->add('worker-src', $s); }
+    /** Add sources to base-uri. */
     public function baseUri(string ...$s): self { return $this->add('base-uri', $s); }
+    /** Add sources to form-action. */
     public function formAction(string ...$s): self { return $this->add('form-action', $s); }
+    /** Add sources to frame-ancestors. */
     public function frameAncestors(string ...$s): self { return $this->add('frame-ancestors', $s); }
+    /** Add a report-uri endpoint (deprecated in CSP Level 3: add report-to next to it). */
     public function reportUri(string $uri): self { return $this->add('report-uri', $uri); }
+    /** Set the report-to group: one group only, the last one given wins. */
     public function reportTo(string $group): self { return $this->add('report-to', $group); }
 
+    /**
+     * Turn upgrade-insecure-requests on (or off with false).
+     */
     public function upgradeInsecureRequests(bool $on = true): self
     {
         return $this->add('upgrade-insecure-requests', $on);
@@ -190,6 +242,9 @@ class CspBuilder
         return $this;
     }
 
+    /**
+     * Add (or replace, by name) an integration recipe in this builder's registry.
+     */
     public function registerIntegration(Integration $integration): self
     {
         $this->registry->register($integration);
@@ -208,26 +263,42 @@ class CspBuilder
         return $this;
     }
 
+    /** Allow a Matomo instance (script, image, connect and frame sources). */
     public function matomo(string $host): self { return $this->with('matomo', ['host' => $host]); }
+    /** Allow Google Fonts (style-src, font-src). */
     public function googleFonts(): self { return $this->with('googleFonts'); }
+    /** Allow Google Analytics 4 without Ads features (Google's host list). */
     public function googleAnalytics(): self { return $this->with('googleAnalytics'); }
+    /** Allow Google Tag Manager (script-src, img-src, connect-src). */
     public function googleTagManager(): self { return $this->with('googleTagManager'); }
+    /** Allow YouTube embeds (frame-src, img-src). */
     public function youtube(): self { return $this->with('youtube'); }
+    /** Allow reCAPTCHA (script-src, frame-src, connect-src). */
     public function recaptcha(): self { return $this->with('recaptcha'); }
+    /** Allow Stripe.js and its frames (script-src, frame-src, connect-src). */
     public function stripe(): self { return $this->with('stripe'); }
 
     // -- output ------------------------------------------------------------
 
+    /**
+     * The live policy (not a copy): changes made to it show in build().
+     */
     public function policy(): Policy
     {
         return $this->policy;
     }
 
+    /**
+     * The Content-Security-Policy header value (no header name).
+     */
     public function build(): string
     {
         return $this->policy->build();
     }
 
+    /**
+     * The header value ({@see build()}).
+     */
     public function __toString(): string
     {
         return $this->policy->build();

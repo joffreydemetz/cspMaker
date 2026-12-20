@@ -19,11 +19,17 @@ use JDZ\CspMaker\Policy;
  */
 final class GoogleFonts implements Integration
 {
+    /**
+     * {@inheritDoc}
+     */
     public function name(): string
     {
         return 'googleFonts';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function apply(Policy $policy, array $options = []): void
     {
         $policy

@@ -9,8 +9,12 @@
 
 namespace JDZ\CspMaker;
 
+use JDZ\CspMaker\Exception\CspMakerException;
+
 /**
- * An immutable-ish, normalized Content Security Policy.
+ * A normalized Content Security Policy. It is mutable: every mutator changes the
+ * instance and returns it, and {@see CspBuilder::policy()} hands out the live object
+ * (a policy given to two builders is shared; clone it to fork).
  *
  * Holds directives keyed by their canonical name, each carrying a deduped,
  * normalized token list. Rendering applies a stable order and collapses a
@@ -22,7 +26,14 @@ namespace JDZ\CspMaker;
  */
 class Policy
 {
-    /** canonical directive => list of tokens (normalized for source lists, raw for value directives) */
+    /** Keywords a fetch directive created on the fly does not copy from default-src. */
+    private const NOT_SEEDED = ["'unsafe-inline'", "'unsafe-eval'", "'strict-dynamic'"];
+
+    /**
+     * canonical directive => list of tokens (normalized for source lists, raw for value directives)
+     *
+     * @var array<string,list<string>>
+     */
     protected array $directives = [];
 
     /**
@@ -33,6 +44,7 @@ class Policy
         $this->merge($policy);
     }
 
+    /** The header value ({@see build()}). */
     public function __toString(): string
     {
         return $this->build();
@@ -90,16 +102,23 @@ class Policy
     /**
      * Merge a directive => source(s) map.
      *
-     * @param array<string,string|array|bool|null> $policy
+     * An int or a float (a YAML `report-to: 1`) is taken as its string; for a standalone
+     * directive any such value turns it on, only `false` (or an empty value) turns it off.
+     *
+     * @param array<string,string|int|float|array|bool|null> $policy
      */
     public function merge(array $policy): self
     {
         foreach ($policy as $directive => $sources) {
+            if (is_int($sources) || is_float($sources)) {
+                $sources = (string) $sources;
+            }
             $this->add((string) $directive, $sources);
         }
         return $this;
     }
 
+    /** Is the directive set (after alias resolution)? */
     public function has(string $directive): bool
     {
         return isset($this->directives[Directives::canonical($directive)]);
@@ -202,6 +221,18 @@ class Policy
             $warnings[] = "object-src is not constrained — consider object-src 'none'.";
         }
 
+        if (isset($this->directives['prefetch-src'])) {
+            $warnings[] = 'prefetch-src was removed from the CSP specification — browsers ignore it.';
+        }
+
+        if (isset($this->directives['block-all-mixed-content'])) {
+            $warnings[] = 'block-all-mixed-content is deprecated — upgrade-insecure-requests covers it.';
+        }
+
+        if (isset($this->directives['report-uri']) && !isset($this->directives['report-to'])) {
+            $warnings[] = 'report-uri is deprecated — add report-to next to it (keep report-uri for the browsers without report-to).';
+        }
+
         foreach ($this->directives as $canonical => $tokens) {
             // a source list, or a value directive that is neither standalone nor allowed empty
             $droppable = Directives::isSourceList($canonical)
@@ -259,9 +290,13 @@ class Policy
             // resources: it starts from default-src's sources (it started empty, so an
             // integration or allowInline() blocked the site's own scripts)
             // (not when nothing is added, nor when 'none' is: an explicit 'none' locks the directive down)
+            // The seed never carries 'unsafe-inline', 'unsafe-eval' or 'strict-dynamic': those
+            // loosen the directive they are written in, and only where they were written.
             $seed = !$overwrite && 'default-src' !== $canonical && Directives::isFetch($canonical)
                 && [] !== $tokens && !in_array("'none'", $tokens, true);
-            $this->directives[$canonical] = $seed ? ($this->directives['default-src'] ?? []) : [];
+            $this->directives[$canonical] = $seed
+                ? array_values(array_diff($this->directives['default-src'] ?? [], self::NOT_SEEDED))
+                : [];
         }
 
         foreach ($tokens as $token) {
@@ -289,6 +324,14 @@ class Policy
 
         $raw = [];
         foreach ((array) $sources as $chunk) {
+            if (is_array($chunk) || is_object($chunk)) {
+                throw new CspMakerException(sprintf(
+                    'Invalid sources for "%s": a string or a list of strings is expected, a nested %s was given.',
+                    $canonical,
+                    get_debug_type($chunk)
+                ));
+            }
+
             foreach (preg_split('/\s+/', trim((string) $chunk)) ?: [] as $piece) {
                 if ('' !== $piece) {
                     // value directives skip normalize(), so guard every token here

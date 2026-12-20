@@ -18,11 +18,17 @@ use JDZ\CspMaker\Policy;
  */
 final class Youtube implements Integration
 {
+    /**
+     * {@inheritDoc}
+     */
     public function name(): string
     {
         return 'youtube';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function apply(Policy $policy, array $options = []): void
     {
         $policy

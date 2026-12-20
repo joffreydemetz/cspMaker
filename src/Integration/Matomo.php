@@ -26,11 +26,17 @@ use JDZ\CspMaker\Exception\CspMakerException;
  */
 final class Matomo implements Integration
 {
+    /**
+     * {@inheritDoc}
+     */
     public function name(): string
     {
         return 'matomo';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function apply(Policy $policy, array $options = []): void
     {
         $host = (string) ($options['host'] ?? $options[0] ?? '');

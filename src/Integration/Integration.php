@@ -28,7 +28,8 @@ interface Integration
     /**
      * Apply this integration's directives to the policy.
      *
-     * @param array<string,mixed> $options  recipe-specific (e.g. ['host' => '…'])
+     * @param array<int|string,mixed> $options  recipe-specific (e.g. ['host' => '…']); a config
+     *                                        value that is not a list arrives as [0 => value]
      */
     public function apply(Policy $policy, array $options = []): void;
 }

@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use JDZ\CspMaker\CspBuilder;
 use JDZ\CspMaker\Policy;
 use JDZ\CspMaker\Exception\CspMakerException;
-use JDZ\CspMaker\Integration\Integration;
+use JDZ\CspMaker\Integration\IntegrationInterface;
 use JDZ\CspMaker\Integration\Registry;
 
 final class CspBuilderTest extends TestCase
@@ -286,9 +286,9 @@ final class CspBuilderTest extends TestCase
                 . "script-src 'self' https://www.googletagmanager.com 'nonce-r4nd0m'; style-src 'self';",
             ],
             'recaptcha' => ['recaptcha', [],
-                "default-src 'self'; connect-src 'self' https://www.google.com/recaptcha/; font-src 'self'; frame-src https://recaptcha.google.com/recaptcha/ https://www.google.com; "
+                "default-src 'self'; connect-src 'self' https://www.google.com/recaptcha/; font-src 'self'; frame-src https://recaptcha.google.com/recaptcha/ https://www.google.com/recaptcha/; "
                 . "img-src 'self' data:; object-src 'none'; "
-                . "script-src 'self' https://www.google.com https://www.googletagmanager.com https://www.gstatic.com 'nonce-r4nd0m'; style-src 'self';",
+                . "script-src 'self' https://www.google.com/recaptcha/ https://www.googletagmanager.com https://www.gstatic.com/recaptcha/ 'nonce-r4nd0m'; style-src 'self';",
             ],
             'stripe' => ['stripe', [],
                 "default-src 'self'; connect-src 'self' https://api.stripe.com; font-src 'self'; frame-src https://hooks.stripe.com https://js.stripe.com; "
@@ -549,9 +549,9 @@ final class CspBuilderTest extends TestCase
     }
 
     /** Adds its "host" option (default widget.example.com) to img-src. */
-    private static function widget(): Integration
+    private static function widget(): IntegrationInterface
     {
-        return new class implements Integration {
+        return new class implements IntegrationInterface {
             public function name(): string
             {
                 return 'widget';

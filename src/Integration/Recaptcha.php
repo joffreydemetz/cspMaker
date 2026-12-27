@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker\Integration;
 
 use JDZ\CspMaker\Policy;
@@ -16,7 +18,7 @@ use JDZ\CspMaker\Policy;
  *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-final class Recaptcha implements Integration
+final class Recaptcha implements IntegrationInterface
 {
     /**
      * {@inheritDoc}
@@ -31,11 +33,10 @@ final class Recaptcha implements Integration
      */
     public function apply(Policy $policy, array $options = []): void
     {
-        // Google's reCAPTCHA FAQ also lists connect-src www.google.com/recaptcha/ and
-        // the recaptcha.google.com frame
+        // the list of Google's reCAPTCHA FAQ: the paths, not the whole hosts
         $policy
-            ->add('script-src', ['https://www.google.com', 'https://www.gstatic.com'])
-            ->add('frame-src', ['https://www.google.com', 'https://recaptcha.google.com/recaptcha/'])
+            ->add('script-src', ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'])
+            ->add('frame-src', ['https://www.google.com/recaptcha/', 'https://recaptcha.google.com/recaptcha/'])
             ->add('connect-src', 'https://www.google.com/recaptcha/');
     }
 }

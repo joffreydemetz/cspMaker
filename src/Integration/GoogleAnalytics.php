@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker\Integration;
 
 use JDZ\CspMaker\Policy;
@@ -16,7 +18,7 @@ use JDZ\CspMaker\Policy;
  *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-final class GoogleAnalytics implements Integration
+final class GoogleAnalytics implements IntegrationInterface
 {
     /**
      * {@inheritDoc}

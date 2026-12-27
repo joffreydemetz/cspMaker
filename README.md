@@ -12,8 +12,8 @@ recipes** that know every directive a service touches.
 composer require jdz/cspmaker
 ```
 
-Requires PHP 8.2+, tested on 8.2 to 8.6; version 2.0.0 will require PHP 8.5 (see
-[UPGRADE.md](UPGRADE.md)). Zero runtime dependencies (`symfony/yaml` ^7.4.23 is only
+Requires PHP 8.5+, tested on 8.5 and 8.6. On PHP 8.2 to 8.4, use the 1.2 line (`^1.2`), which still
+gets fixes; see [UPGRADE.md](UPGRADE.md). Zero runtime dependencies (`symfony/yaml` ^7.4.23 is only
 needed for `CspBuilder::fromYaml()`).
 
 ## Three ways in, one header out
@@ -80,7 +80,7 @@ integrations:
 
 `matomo($host)`, `googleFonts()`, `googleAnalytics()`, `googleTagManager()`,
 `youtube()`, `recaptcha()`, `stripe()` — each expands to exactly the directives
-that service requires. Ship your own by implementing `Integration` and
+that service requires. Ship your own by implementing `IntegrationInterface` and
 registering it:
 
 ```php
@@ -100,6 +100,8 @@ CspBuilder::create()->registerIntegration(new MyWidget())->with('my-widget');
 - `policy()` returns the live `Policy`: `has()`, `get()` (the collapsed tokens of a directive),
   `covers()` (set, or a fetch directive backed by `default-src`), `toArray()`, `lint()`, `build()`.
   A `Policy` is mutable; a policy given to two builders is shared (clone it to fork).
+- `CspBuilder` and `Policy` can be extended: the fluent methods and `create()`, `fromArray()`,
+  `fromYaml()` return the subclass.
 
 ## Niceties
 
@@ -113,7 +115,7 @@ CspBuilder::create()->registerIntegration(new MyWidget())->with('my-widget');
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Upgrading to 2.0.0: [UPGRADE.md](UPGRADE.md).
+See [CHANGELOG.md](CHANGELOG.md). Upgrading from 1.x: [UPGRADE.md](UPGRADE.md).
 
 ## Used by
 

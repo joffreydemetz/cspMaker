@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker\Integration;
 
 use JDZ\CspMaker\Policy;
@@ -24,7 +26,7 @@ use JDZ\CspMaker\Exception\CspMakerException;
  *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
-final class Matomo implements Integration
+final class Matomo implements IntegrationInterface
 {
     /**
      * {@inheritDoc}
@@ -39,8 +41,8 @@ final class Matomo implements Integration
      */
     public function apply(Policy $policy, array $options = []): void
     {
-        $host = (string) ($options['host'] ?? $options[0] ?? '');
-        $host = trim($host);
+        $host = $options['host'] ?? $options[0] ?? '';
+        $host = is_string($host) ? trim($host) : '';
 
         if ('' === $host) {
             throw new CspMakerException('The matomo integration requires a host, e.g. ["host" => "piwik.example.com"].');

@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker;
 
 use JDZ\CspMaker\Exception\CspMakerException;
@@ -34,10 +36,10 @@ class Policy
      *
      * @var array<string,list<string>>
      */
-    protected array $directives = [];
+    private array $directives = [];
 
     /**
-     * @param array<string,string|array|bool|null> $policy  directive => source(s)
+     * @param array<mixed> $policy  directive => source(s), see {@see merge()}
      */
     public function __construct(array $policy = [])
     {
@@ -53,10 +55,10 @@ class Policy
     /**
      * Add source(s) to a directive, keeping existing ones.
      *
-     * @param string|array|bool|null $sources  null (none given) adds nothing, but turns a
+     * @param string|array<mixed>|bool|null $sources  null (none given) adds nothing, but turns a
      *                                         standalone directive on; false turns it off
      */
-    public function add(string $directive, string|array|bool|null $sources = null): self
+    public function add(string $directive, string|array|bool|null $sources = null): static
     {
         return $this->put($directive, $sources, false);
     }
@@ -64,9 +66,9 @@ class Policy
     /**
      * Replace a directive's source(s) outright.
      *
-     * @param string|array|bool|null $sources
+     * @param string|array<mixed>|bool|null $sources
      */
-    public function set(string $directive, string|array|bool|null $sources = null): self
+    public function set(string $directive, string|array|bool|null $sources = null): static
     {
         return $this->put($directive, $sources, true);
     }
@@ -74,9 +76,9 @@ class Policy
     /**
      * Remove a whole directive, or just the given source(s) from it.
      *
-     * @param string|array|null $sources  null removes the directive entirely
+     * @param string|array<mixed>|null $sources  null removes the directive entirely
      */
-    public function remove(string $directive, string|array|null $sources = null): self
+    public function remove(string $directive, string|array|null $sources = null): static
     {
         $canonical = Directives::canonical($directive);
 
@@ -105,9 +107,9 @@ class Policy
      * An int or a float (a YAML `report-to: 1`) is taken as its string; for a standalone
      * directive any such value turns it on, only `false` (or an empty value) turns it off.
      *
-     * @param array<string,string|int|float|array|bool|null> $policy
+     * @param array<mixed> $policy  directive => string, int, float, bool, null or list of strings
      */
-    public function merge(array $policy): self
+    public function merge(array $policy): static
     {
         foreach ($policy as $directive => $sources) {
             if (is_int($sources) || is_float($sources)) {
@@ -124,7 +126,11 @@ class Policy
         return isset($this->directives[Directives::canonical($directive)]);
     }
 
-    /** Normalized tokens for a directive after `'none'` collapse (empty if unset). */
+    /**
+     * Normalized tokens for a directive after `'none'` collapse (empty if unset).
+     *
+     * @return list<string>
+     */
     public function get(string $directive): array
     {
         $canonical = Directives::canonical($directive);
@@ -146,7 +152,7 @@ class Policy
         return Directives::isFetch($canonical) && isset($this->directives['default-src']);
     }
 
-    /** @return array<string,array> canonical directive => tokens, in render order */
+    /** @return array<string,list<string>> canonical directive => tokens, in render order */
     public function toArray(): array
     {
         $out = [];
@@ -245,6 +251,7 @@ class Policy
         return $warnings;
     }
 
+    /** @param list<string> $tokens */
     private function hasNonceOrHash(array $tokens): bool
     {
         foreach ($tokens as $token) {
@@ -256,7 +263,8 @@ class Policy
         return false;
     }
 
-    private function put(string $directive, string|array|bool|null $sources, bool $overwrite): self
+    /** @param string|array<mixed>|bool|null $sources */
+    private function put(string $directive, string|array|bool|null $sources, bool $overwrite): static
     {
         $canonical = Directives::canonical($directive);
 
@@ -313,8 +321,8 @@ class Policy
      * full token normalization; value directives (report-uri, sandbox, …) keep
      * their raw tokens.
      *
-     * @param string|array|bool|null $sources
-     * @return string[]
+     * @param string|array<mixed>|bool|null $sources
+     * @return list<string>
      */
     private function tokenize(string $canonical, string|array|bool|null $sources): array
     {
@@ -357,6 +365,9 @@ class Policy
      * Normalize `'none'`: it is only meaningful as the sole source. Alongside
      * real sources it is a spec no-op, so drop it — never let a bare `'none'`
      * silently swallow a host someone added.
+     *
+     * @param  list<string> $tokens
+     * @return list<string>
      */
     private function collapse(array $tokens): array
     {

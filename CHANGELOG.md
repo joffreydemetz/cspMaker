@@ -2,6 +2,18 @@
 
 All notable changes to `jdz/cspmaker`. Versions follow [semantic versioning](https://semver.org/).
 
+## 2.0.0 (2026-12-27)
+
+PHP >= 8.5, tested on 8.5 and 8.6. The 1.2 line stays open for fixes on PHP 8.2 to 8.4. How to move: [UPGRADE.md](UPGRADE.md).
+
+- **Changed output — `recaptcha()`** allows the paths Google lists, `https://www.google.com/recaptcha/` and `https://www.gstatic.com/recaptcha/`, instead of the whole hosts.
+- **Renamed**: the interface of the recipes is `Integration\IntegrationInterface` (it was `Integration\Integration`).
+- `Policy` and `CspBuilder`: the fluent methods return `static`, and `create()`, `fromArray()` and `fromYaml()` build the class they are called on, so a subclass keeps its type in a chain.
+- `Policy::$directives` is private.
+- **Fixed**: `matomo` with a host that is not a string (`matomo: { host: [a, b] }`) throws `CspMakerException`; it emitted a warning and allowed a host named `Array`.
+- `declare(strict_types=1)` in every file; array shapes documented.
+- Development: PHPUnit 13, PER-CS formatting.
+
 ## 1.2.0 (2026-12-20)
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

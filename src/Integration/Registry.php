@@ -7,12 +7,14 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker\Integration;
 
 use JDZ\CspMaker\Exception\CspMakerException;
 
 /**
- * Name => {@see Integration} lookup, seeded with the built-in recipes.
+ * Name => {@see IntegrationInterface} lookup, seeded with the built-in recipes.
  *
  * Consumers register their own with {@see Registry::register()} — a site
  * plugin, say, can ship its CSP needs as an integration instead of a hand-kept
@@ -22,7 +24,7 @@ use JDZ\CspMaker\Exception\CspMakerException;
  */
 final class Registry
 {
-    /** @var array<string,Integration> */
+    /** @var array<string,IntegrationInterface> */
     private array $integrations = [];
 
     /** A registry holding the built-in recipes. */
@@ -42,7 +44,7 @@ final class Registry
     }
 
     /** Add a recipe, or replace the one with the same name. */
-    public function register(Integration $integration): self
+    public function register(IntegrationInterface $integration): self
     {
         $this->integrations[$integration->name()] = $integration;
         return $this;
@@ -55,7 +57,7 @@ final class Registry
     }
 
     /** @throws CspMakerException when the name is not registered. */
-    public function get(string $name): Integration
+    public function get(string $name): IntegrationInterface
     {
         if (!isset($this->integrations[$name])) {
             throw new CspMakerException(sprintf(

@@ -42,10 +42,11 @@ final class BuiltinIntegrationsTest extends TestCase
                 'img-src' => ['stats.example.com'],
                 'script-src' => ['stats.example.com'],
             ]],
+            // Google's reCAPTCHA FAQ, read 2026-12-27: the paths, not the whole hosts
             'recaptcha' => [Recaptcha::class, [], [
                 'connect-src' => ['https://www.google.com/recaptcha/'],
-                'frame-src' => ['https://recaptcha.google.com/recaptcha/', 'https://www.google.com'],
-                'script-src' => ['https://www.google.com', 'https://www.gstatic.com'],
+                'frame-src' => ['https://recaptcha.google.com/recaptcha/', 'https://www.google.com/recaptcha/'],
+                'script-src' => ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'],
             ]],
             'stripe' => [Stripe::class, [], [
                 'connect-src' => ['https://api.stripe.com'],
@@ -60,7 +61,7 @@ final class BuiltinIntegrationsTest extends TestCase
     }
 
     /**
-     * @param class-string<\JDZ\CspMaker\Integration\Integration> $class
+     * @param class-string<\JDZ\CspMaker\Integration\IntegrationInterface> $class
      */
     #[DataProvider('emptyPolicyProvider')]
     public function testAddsExactDirectivesToAnEmptyPolicy(string $class, array $options, array $expected): void

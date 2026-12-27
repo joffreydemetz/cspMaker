@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker;
 
 use JDZ\CspMaker\Exception\CspMakerException;
@@ -106,7 +108,11 @@ final class Directives
         'prefetch' => 'prefetch-src',
     ];
 
-    /** Every canonical directive name, in a stable render order. */
+    /**
+     * Every canonical directive name, in a stable render order.
+     *
+     * @return list<string>
+     */
     public static function all(): array
     {
         return [

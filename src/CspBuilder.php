@@ -7,9 +7,11 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\CspMaker;
 
-use JDZ\CspMaker\Integration\Integration;
+use JDZ\CspMaker\Integration\IntegrationInterface;
 use JDZ\CspMaker\Integration\Registry;
 use JDZ\CspMaker\Exception\CspMakerException;
 
@@ -22,6 +24,10 @@ use JDZ\CspMaker\Exception\CspMakerException;
  *   - apply named integration recipes (->matomo($host), ->googleFonts()),
  * then ->build() (or a cast to string) for the header value.
  *
+ * A subclass keeps its type in a chain and is what create(), fromArray() and fromYaml()
+ * build, so its constructor takes the same arguments.
+ *
+ * @phpstan-consistent-constructor
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class CspBuilder
@@ -44,9 +50,9 @@ class CspBuilder
      *
      * @param  Registry|null  $registry  The integration recipes (the built-in ones by default)
      */
-    public static function create(?Registry $registry = null): self
+    public static function create(?Registry $registry = null): static
     {
-        return new self(null, $registry);
+        return new static(null, $registry);
     }
 
     /**
@@ -54,11 +60,11 @@ class CspBuilder
      * (['script-src' => "'self'", …]) or a structured
      * (['policy' => […], 'integrations' => […]]) shape.
      *
-     * @param array<string,mixed> $config
+     * @param array<mixed> $config
      */
-    public static function fromArray(array $config, ?Registry $registry = null): self
+    public static function fromArray(array $config, ?Registry $registry = null): static
     {
-        $builder = new self(null, $registry);
+        $builder = new static(null, $registry);
 
         if (isset($config['policy']) || isset($config['integrations'])) {
             $builder->merge((array) ($config['policy'] ?? []));
@@ -75,7 +81,7 @@ class CspBuilder
      * @throws CspMakerException when the file is missing (or the path holds a NUL byte)
      *                           or symfony/yaml is absent.
      */
-    public static function fromYaml(string $path, ?Registry $registry = null): self
+    public static function fromYaml(string $path, ?Registry $registry = null): static
     {
         // is_file() throws a ValueError on a NUL byte from PHP 8.6
         if (str_contains($path, "\0") || !is_file($path)) {
@@ -86,7 +92,7 @@ class CspBuilder
             throw new CspMakerException('CspBuilder::fromYaml() needs symfony/yaml — run "composer require symfony/yaml".');
         }
 
-        return self::fromArray((array) \Symfony\Component\Yaml\Yaml::parseFile($path), $registry);
+        return static::fromArray((array) \Symfony\Component\Yaml\Yaml::parseFile($path), $registry);
     }
 
     // -- generic -----------------------------------------------------------
@@ -94,10 +100,10 @@ class CspBuilder
     /**
      * Add source(s) to a directive, keeping the existing ones ({@see Policy::add()}).
      *
-     * @param  string|array|bool|null  $sources  See Policy::add()
+     * @param  string|array<mixed>|bool|null  $sources  See Policy::add()
      * @throws CspMakerException  on an unknown directive or an unsafe token
      */
-    public function add(string $directive, string|array|bool|null $sources = null): self
+    public function add(string $directive, string|array|bool|null $sources = null): static
     {
         $this->policy->add($directive, $sources);
         return $this;
@@ -106,10 +112,10 @@ class CspBuilder
     /**
      * Replace a directive's source(s) ({@see Policy::set()}).
      *
-     * @param  string|array|bool|null  $sources
+     * @param  string|array<mixed>|bool|null  $sources
      * @throws CspMakerException  on an unknown directive or an unsafe token
      */
-    public function set(string $directive, string|array|bool|null $sources = null): self
+    public function set(string $directive, string|array|bool|null $sources = null): static
     {
         $this->policy->set($directive, $sources);
         return $this;
@@ -118,9 +124,9 @@ class CspBuilder
     /**
      * Remove a whole directive, or only the given source(s) ({@see Policy::remove()}).
      *
-     * @param  string|array|null  $sources  null removes the directive
+     * @param  string|array<mixed>|null  $sources  null removes the directive
      */
-    public function remove(string $directive, string|array|null $sources = null): self
+    public function remove(string $directive, string|array|null $sources = null): static
     {
         $this->policy->remove($directive, $sources);
         return $this;
@@ -129,9 +135,9 @@ class CspBuilder
     /**
      * Merge a directive => source(s) map ({@see Policy::merge()}: an int or a float is taken as its string).
      *
-     * @param array<string,string|int|float|array|bool|null> $policy
+     * @param array<mixed> $policy
      */
-    public function merge(array $policy): self
+    public function merge(array $policy): static
     {
         $this->policy->merge($policy);
         return $this;
@@ -140,87 +146,87 @@ class CspBuilder
     // -- per-directive sugar ----------------------------------------------
 
     /** Add sources to default-src. */
-    public function defaultSrc(string ...$s): self
+    public function defaultSrc(string ...$s): static
     {
         return $this->add('default-src', $s);
     }
     /** Add sources to script-src. */
-    public function scriptSrc(string ...$s): self
+    public function scriptSrc(string ...$s): static
     {
         return $this->add('script-src', $s);
     }
     /** Add sources to style-src. */
-    public function styleSrc(string ...$s): self
+    public function styleSrc(string ...$s): static
     {
         return $this->add('style-src', $s);
     }
     /** Add sources to img-src. */
-    public function imgSrc(string ...$s): self
+    public function imgSrc(string ...$s): static
     {
         return $this->add('img-src', $s);
     }
     /** Add sources to font-src. */
-    public function fontSrc(string ...$s): self
+    public function fontSrc(string ...$s): static
     {
         return $this->add('font-src', $s);
     }
     /** Add sources to connect-src. */
-    public function connectSrc(string ...$s): self
+    public function connectSrc(string ...$s): static
     {
         return $this->add('connect-src', $s);
     }
     /** Add sources to frame-src. */
-    public function frameSrc(string ...$s): self
+    public function frameSrc(string ...$s): static
     {
         return $this->add('frame-src', $s);
     }
     /** Add sources to child-src. */
-    public function childSrc(string ...$s): self
+    public function childSrc(string ...$s): static
     {
         return $this->add('child-src', $s);
     }
     /** Add sources to media-src. */
-    public function mediaSrc(string ...$s): self
+    public function mediaSrc(string ...$s): static
     {
         return $this->add('media-src', $s);
     }
     /** Add sources to object-src. */
-    public function objectSrc(string ...$s): self
+    public function objectSrc(string ...$s): static
     {
         return $this->add('object-src', $s);
     }
     /** Add sources to manifest-src. */
-    public function manifestSrc(string ...$s): self
+    public function manifestSrc(string ...$s): static
     {
         return $this->add('manifest-src', $s);
     }
     /** Add sources to worker-src. */
-    public function workerSrc(string ...$s): self
+    public function workerSrc(string ...$s): static
     {
         return $this->add('worker-src', $s);
     }
     /** Add sources to base-uri. */
-    public function baseUri(string ...$s): self
+    public function baseUri(string ...$s): static
     {
         return $this->add('base-uri', $s);
     }
     /** Add sources to form-action. */
-    public function formAction(string ...$s): self
+    public function formAction(string ...$s): static
     {
         return $this->add('form-action', $s);
     }
     /** Add sources to frame-ancestors. */
-    public function frameAncestors(string ...$s): self
+    public function frameAncestors(string ...$s): static
     {
         return $this->add('frame-ancestors', $s);
     }
     /** Add a report-uri endpoint (deprecated in CSP Level 3: add report-to next to it). */
-    public function reportUri(string $uri): self
+    public function reportUri(string $uri): static
     {
         return $this->add('report-uri', $uri);
     }
     /** Set the report-to group: one group only, the last one given wins. */
-    public function reportTo(string $group): self
+    public function reportTo(string $group): static
     {
         return $this->add('report-to', $group);
     }
@@ -228,7 +234,7 @@ class CspBuilder
     /**
      * Turn upgrade-insecure-requests on (or off with false).
      */
-    public function upgradeInsecureRequests(bool $on = true): self
+    public function upgradeInsecureRequests(bool $on = true): static
     {
         return $this->add('upgrade-insecure-requests', $on);
     }
@@ -236,7 +242,7 @@ class CspBuilder
     // -- convenience -------------------------------------------------------
 
     /** Add 'unsafe-inline' to the given directives (default: script + style). */
-    public function allowInline(string ...$directives): self
+    public function allowInline(string ...$directives): static
     {
         foreach ($directives ?: ['script-src', 'style-src'] as $d) {
             $this->add($d, "'unsafe-inline'");
@@ -245,7 +251,7 @@ class CspBuilder
     }
 
     /** Add 'unsafe-eval' to the given directives (default: script). */
-    public function allowEval(string ...$directives): self
+    public function allowEval(string ...$directives): static
     {
         foreach ($directives ?: ['script-src'] as $d) {
             $this->add($d, "'unsafe-eval'");
@@ -259,7 +265,7 @@ class CspBuilder
      *
      * @param string[] $directives
      */
-    public function allowHost(string $host, array $directives): self
+    public function allowHost(string $host, array $directives): static
     {
         foreach ($directives as $d) {
             $this->add($d, $host);
@@ -271,7 +277,7 @@ class CspBuilder
      * A sane locked-down baseline: default-src 'self', object-src 'none',
      * base-uri 'self', frame-ancestors 'self'.
      */
-    public function lockedDownDefaults(): self
+    public function lockedDownDefaults(): static
     {
         return $this
             ->defaultSrc("'self'")
@@ -285,9 +291,9 @@ class CspBuilder
     /**
      * Apply a registered integration recipe by name.
      *
-     * @param array<string,mixed> $options
+     * @param array<int|string,mixed> $options
      */
-    public function with(string $name, array $options = []): self
+    public function with(string $name, array $options = []): static
     {
         $this->registry->get($name)->apply($this->policy, $options);
         return $this;
@@ -296,7 +302,7 @@ class CspBuilder
     /**
      * Add (or replace, by name) an integration recipe in this builder's registry.
      */
-    public function registerIntegration(Integration $integration): self
+    public function registerIntegration(IntegrationInterface $integration): static
     {
         $this->registry->register($integration);
         return $this;
@@ -308,44 +314,44 @@ class CspBuilder
      *
      * @param array<int|string,mixed> $list
      */
-    public function integrations(array $list): self
+    public function integrations(array $list): static
     {
         $this->applyIntegrationsConfig($list);
         return $this;
     }
 
     /** Allow a Matomo instance (script, image, connect and frame sources). */
-    public function matomo(string $host): self
+    public function matomo(string $host): static
     {
         return $this->with('matomo', ['host' => $host]);
     }
     /** Allow Google Fonts (style-src, font-src). */
-    public function googleFonts(): self
+    public function googleFonts(): static
     {
         return $this->with('googleFonts');
     }
     /** Allow Google Analytics 4 without Ads features (Google's host list). */
-    public function googleAnalytics(): self
+    public function googleAnalytics(): static
     {
         return $this->with('googleAnalytics');
     }
     /** Allow Google Tag Manager (script-src, img-src, connect-src). */
-    public function googleTagManager(): self
+    public function googleTagManager(): static
     {
         return $this->with('googleTagManager');
     }
     /** Allow YouTube embeds (frame-src, img-src). */
-    public function youtube(): self
+    public function youtube(): static
     {
         return $this->with('youtube');
     }
     /** Allow reCAPTCHA (script-src, frame-src, connect-src). */
-    public function recaptcha(): self
+    public function recaptcha(): static
     {
         return $this->with('recaptcha');
     }
     /** Allow Stripe.js and its frames (script-src, frame-src, connect-src). */
-    public function stripe(): self
+    public function stripe(): static
     {
         return $this->with('stripe');
     }

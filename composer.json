@@ -20,11 +20,11 @@
         }
     ],
     "require": {
-        "php": ">=8.2"
+        "php": ">=8.5"
     },
     "require-dev": {
         "symfony/yaml": "^7.4.23",
-        "phpunit/phpunit": "^11.0"
+        "phpunit/phpunit": "^13.0"
     },
     "suggest": {
         "symfony/yaml": "^7.4.23 (CVE-2026-123792 fixed), needed only for CspBuilder::fromYaml() — array/fluent building has no dependency"

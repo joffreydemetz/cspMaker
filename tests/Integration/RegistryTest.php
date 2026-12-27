@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use JDZ\CspMaker\CspBuilder;
 use JDZ\CspMaker\Policy;
-use JDZ\CspMaker\Integration\Integration;
+use JDZ\CspMaker\Integration\IntegrationInterface;
 use JDZ\CspMaker\Integration\Registry;
 
 final class RegistryTest extends TestCase
@@ -52,9 +52,9 @@ final class RegistryTest extends TestCase
         $this->assertSame('font-src fonts.example.com;', CspBuilder::create($registry)->googleFonts()->build());
     }
 
-    private static function integration(string $name, string $directive, string $source): Integration
+    private static function integration(string $name, string $directive, string $source): IntegrationInterface
     {
-        return new class ($name, $directive, $source) implements Integration {
+        return new class ($name, $directive, $source) implements IntegrationInterface {
             public function __construct(
                 private readonly string $integrationName,
                 private readonly string $directive,

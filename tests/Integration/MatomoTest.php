@@ -54,6 +54,28 @@ final class MatomoTest extends TestCase
         ], $policy->toArray());
     }
 
+    public static function notAStringHostProvider(): array
+    {
+        return [
+            'a list' => [['host' => ['piwik.example.com']]],
+            'a list as the first option' => [[['piwik.example.com']]],
+            'a boolean' => [['host' => true]],
+        ];
+    }
+
+    #[DataProvider('notAStringHostProvider')]
+    public function testAHostThatIsNotAStringThrows(array $options): void
+    {
+        $policy = new Policy();
+
+        try {
+            (new Matomo())->apply($policy, $options);
+            $this->fail('CspMakerException expected');
+        } catch (CspMakerException) {
+            $this->assertSame([], $policy->toArray());
+        }
+    }
+
     public static function missingHostProvider(): array
     {
         return [

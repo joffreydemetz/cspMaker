@@ -26,7 +26,7 @@ final class CspBuilderTest extends TestCase
 
         $this->assertSame(
             "default-src 'none'; connect-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';",
-            $csp
+            $csp,
         );
     }
 
@@ -68,7 +68,7 @@ final class CspBuilderTest extends TestCase
         $this->assertSame(
             "default-src 'none'; connect-src 'self' stats.example.com; font-src https://fonts.gstatic.com; frame-src stats.example.com; "
             . "img-src 'self' data: stats.example.com; script-src 'self' 'unsafe-inline' stats.example.com; style-src https://fonts.googleapis.com;",
-            $csp
+            $csp,
         );
     }
 
@@ -76,7 +76,7 @@ final class CspBuilderTest extends TestCase
     {
         $this->assertSame(
             'sandbox; trusted-types;',
-            CspBuilder::fromArray(['policy' => ['sandbox' => true, 'trusted-types' => '']])->build()
+            CspBuilder::fromArray(['policy' => ['sandbox' => true, 'trusted-types' => '']])->build(),
         );
     }
 
@@ -94,8 +94,8 @@ final class CspBuilderTest extends TestCase
         try {
             $this->assertSame(
                 // 1.1.2: the directives the integration creates start from default-src ('self')
-            "default-src 'self'; connect-src 'self' stats.example.com; frame-src 'self' stats.example.com; img-src 'self' stats.example.com; script-src 'self' 'unsafe-inline' stats.example.com;",
-                CspBuilder::fromYaml($tmp)->build()
+                "default-src 'self'; connect-src 'self' stats.example.com; frame-src 'self' stats.example.com; img-src 'self' stats.example.com; script-src 'self' 'unsafe-inline' stats.example.com;",
+                CspBuilder::fromYaml($tmp)->build(),
             );
         } finally {
             @unlink($tmp);
@@ -153,7 +153,7 @@ final class CspBuilderTest extends TestCase
         $this->assertSame(
             "default-src 'none'; connect-src 'self' stats.example.com; font-src 'self' data:; frame-src stats.example.com; "
             . "img-src 'self' data: stats.example.com; script-src 'self' 'unsafe-inline' stats.example.com; style-src 'self' 'unsafe-inline';",
-            $csp
+            $csp,
         );
     }
 
@@ -193,59 +193,59 @@ final class CspBuilderTest extends TestCase
     {
         return [
             'per-directive helpers add, never replace' => [
-                static fn (CspBuilder $b) => $b->scriptSrc('self')->scriptSrc('https://cdn.example.com', 'self'),
+                static fn(CspBuilder $b) => $b->scriptSrc('self')->scriptSrc('https://cdn.example.com', 'self'),
                 "script-src 'self' https://cdn.example.com;",
             ],
             'upgradeInsecureRequests(false) removes it' => [
-                static fn (CspBuilder $b) => $b->upgradeInsecureRequests()->upgradeInsecureRequests(false),
+                static fn(CspBuilder $b) => $b->upgradeInsecureRequests()->upgradeInsecureRequests(false),
                 '',
             ],
             'add with no sources turns a standalone directive on' => [
-                static fn (CspBuilder $b) => $b->add('upgrade-insecure-requests'),
+                static fn(CspBuilder $b) => $b->add('upgrade-insecure-requests'),
                 'upgrade-insecure-requests;',
             ],
             'set with no sources turns a standalone directive on' => [
-                static fn (CspBuilder $b) => $b->set('upgrade-insecure-requests'),
+                static fn(CspBuilder $b) => $b->set('upgrade-insecure-requests'),
                 'upgrade-insecure-requests;',
             ],
             'merge null turns a standalone directive on' => [
-                static fn (CspBuilder $b) => $b->merge(['upgrade-insecure-requests' => null]),
+                static fn(CspBuilder $b) => $b->merge(['upgrade-insecure-requests' => null]),
                 'upgrade-insecure-requests;',
             ],
             'allowInline defaults to script-src and style-src' => [
-                static fn (CspBuilder $b) => $b->allowInline(),
+                static fn(CspBuilder $b) => $b->allowInline(),
                 "script-src 'unsafe-inline'; style-src 'unsafe-inline';",
             ],
             'allowInline on the given directives only' => [
-                static fn (CspBuilder $b) => $b->allowInline('style-attr'),
+                static fn(CspBuilder $b) => $b->allowInline('style-attr'),
                 "style-src-attr 'unsafe-inline';",
             ],
             'allowEval defaults to script-src' => [
-                static fn (CspBuilder $b) => $b->allowEval(),
+                static fn(CspBuilder $b) => $b->allowEval(),
                 "script-src 'unsafe-eval';",
             ],
             'allowEval on the given directives only' => [
-                static fn (CspBuilder $b) => $b->allowEval('script', 'worker'),
+                static fn(CspBuilder $b) => $b->allowEval('script', 'worker'),
                 "script-src 'unsafe-eval'; worker-src 'unsafe-eval';",
             ],
             'allowHost with no directives adds nothing' => [
-                static fn (CspBuilder $b) => $b->allowHost('https://cdn.example.com', []),
+                static fn(CspBuilder $b) => $b->allowHost('https://cdn.example.com', []),
                 '',
             ],
             'set replaces the sources' => [
-                static fn (CspBuilder $b) => $b->scriptSrc('self', 'unsafe-inline')->set('script', 'nonce-abc'),
+                static fn(CspBuilder $b) => $b->scriptSrc('self', 'unsafe-inline')->set('script', 'nonce-abc'),
                 "script-src 'nonce-abc';",
             ],
             'remove drops one source' => [
-                static fn (CspBuilder $b) => $b->scriptSrc('self', 'unsafe-inline')->remove('script-src', 'unsafe-inline'),
+                static fn(CspBuilder $b) => $b->scriptSrc('self', 'unsafe-inline')->remove('script-src', 'unsafe-inline'),
                 "script-src 'self';",
             ],
             'remove drops the whole directive' => [
-                static fn (CspBuilder $b) => $b->defaultSrc('self')->scriptSrc('self')->remove('script'),
+                static fn(CspBuilder $b) => $b->defaultSrc('self')->scriptSrc('self')->remove('script'),
                 "default-src 'self';",
             ],
             'merge adds a directive map' => [
-                static fn (CspBuilder $b) => $b->defaultSrc('self')->merge(['img' => ['self', 'data'], 'default-src' => 'https://cdn.example.com']),
+                static fn(CspBuilder $b) => $b->defaultSrc('self')->merge(['img' => ['self', 'data'], 'default-src' => 'https://cdn.example.com']),
                 "default-src 'self' https://cdn.example.com; img-src 'self' data:;",
             ],
         ];
@@ -367,7 +367,7 @@ final class CspBuilderTest extends TestCase
     {
         $this->assertSame(
             'connect-src https://api.stripe.com; frame-src https://hooks.stripe.com https://js.stripe.com; script-src https://js.stripe.com;',
-            CspBuilder::fromArray(['integrations' => ['stripe']])->build()
+            CspBuilder::fromArray(['integrations' => ['stripe']])->build(),
         );
     }
 
@@ -394,7 +394,7 @@ final class CspBuilderTest extends TestCase
                 "default-src 'self'; connect-src 'self' stats.example.com; font-src 'self' https://fonts.gstatic.com; "
                 . "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com stats.example.com; "
                 . "img-src 'self' https://i.ytimg.com stats.example.com; script-src 'self' stats.example.com; style-src 'self' https://fonts.googleapis.com;",
-                CspBuilder::fromYaml($tmp)->build()
+                CspBuilder::fromYaml($tmp)->build(),
             );
         } finally {
             @unlink($tmp);
@@ -417,7 +417,7 @@ final class CspBuilderTest extends TestCase
 
         $this->assertSame(
             "default-src 'self'; img-src 'self' widget.example.com;",
-            CspBuilder::fromArray(['policy' => ['default-src' => 'self'], 'integrations' => ['widget']], $registry)->build()
+            CspBuilder::fromArray(['policy' => ['default-src' => 'self'], 'integrations' => ['widget']], $registry)->build(),
         );
     }
 
@@ -433,7 +433,7 @@ final class CspBuilderTest extends TestCase
     {
         $this->assertSame(
             "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
-            (string) CspBuilder::create()->lockedDownDefaults()
+            (string) CspBuilder::create()->lockedDownDefaults(),
         );
     }
 
@@ -442,7 +442,7 @@ final class CspBuilderTest extends TestCase
     {
         $this->assertSame(
             "default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'self'; frame-ancestors 'self';",
-            CspBuilder::create()->lockedDownDefaults()->allowInline()->build()
+            CspBuilder::create()->lockedDownDefaults()->allowInline()->build(),
         );
     }
 
@@ -450,7 +450,7 @@ final class CspBuilderTest extends TestCase
     {
         $this->assertStringContainsString(
             "script-src 'self' piwik.example.com;",
-            CspBuilder::create()->lockedDownDefaults()->matomo('piwik.example.com')->build()
+            CspBuilder::create()->lockedDownDefaults()->matomo('piwik.example.com')->build(),
         );
     }
 
@@ -466,7 +466,7 @@ final class CspBuilderTest extends TestCase
                 "script-src allows 'unsafe-inline' — weakens XSS protection.",
                 "style-src allows 'unsafe-inline' — weakens XSS protection.",
             ],
-            CspBuilder::create()->lockedDownDefaults()->allowInline()->lint()
+            CspBuilder::create()->lockedDownDefaults()->allowInline()->lint(),
         );
     }
 
@@ -490,7 +490,7 @@ final class CspBuilderTest extends TestCase
     {
         $this->assertSame(
             'report-to 1; upgrade-insecure-requests;',
-            CspBuilder::fromArray(['upgrade-insecure-requests' => 1, 'report-to' => 1])->build()
+            CspBuilder::fromArray(['upgrade-insecure-requests' => 1, 'report-to' => 1])->build(),
         );
         $this->assertSame('img-src 1.5;', CspBuilder::fromArray(['img-src' => 1.5])->build());
     }
@@ -506,35 +506,35 @@ final class CspBuilderTest extends TestCase
     {
         return [
             'semicolon in a per-directive helper injects a directive' => [
-                static fn (CspBuilder $b) => $b->imgSrc('cdn.example.com;script-src', 'evil.example.com'),
+                static fn(CspBuilder $b) => $b->imgSrc('cdn.example.com;script-src', 'evil.example.com'),
                 'cdn.example.com;script-src',
             ],
             'semicolon then space in a config map' => [
-                static fn (CspBuilder $b) => $b->merge(['img-src' => 'cdn.example.com; script-src https://evil.example.com']),
+                static fn(CspBuilder $b) => $b->merge(['img-src' => 'cdn.example.com; script-src https://evil.example.com']),
                 'cdn.example.com;',
             ],
             'comma in a source list starts a second policy' => [
-                static fn (CspBuilder $b) => $b->scriptSrc("'self',https://evil.example.com"),
+                static fn(CspBuilder $b) => $b->scriptSrc("'self',https://evil.example.com"),
                 "'self',https://evil.example.com",
             ],
             'control character in a source list' => [
-                static fn (CspBuilder $b) => $b->add('img', "cdn.example.com\x1Bevil"),
+                static fn(CspBuilder $b) => $b->add('img', "cdn.example.com\x1Bevil"),
                 'cdn.example.com\033evil',
             ],
             'semicolon in a value directive' => [
-                static fn (CspBuilder $b) => $b->reportUri('/csp-report;script-src'),
+                static fn(CspBuilder $b) => $b->reportUri('/csp-report;script-src'),
                 '/csp-report;script-src',
             ],
             'comma in a sandbox token' => [
-                static fn (CspBuilder $b) => $b->add('sandbox', 'allow-scripts,allow-forms'),
+                static fn(CspBuilder $b) => $b->add('sandbox', 'allow-scripts,allow-forms'),
                 'allow-scripts,allow-forms',
             ],
             'matomo host from config' => [
-                static fn (CspBuilder $b) => $b->integrations([['matomo' => 'stats.example.com;script-src']]),
+                static fn(CspBuilder $b) => $b->integrations([['matomo' => 'stats.example.com;script-src']]),
                 'stats.example.com;script-src',
             ],
             'matomo host through its helper' => [
-                static fn (CspBuilder $b) => $b->matomo('stats.example.com,'),
+                static fn(CspBuilder $b) => $b->matomo('stats.example.com,'),
                 'stats.example.com,',
             ],
         ];

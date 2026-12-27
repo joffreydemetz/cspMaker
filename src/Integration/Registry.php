@@ -61,7 +61,7 @@ final class Registry
             throw new CspMakerException(sprintf(
                 'Unknown CSP integration "%s". Registered: %s.',
                 $name,
-                implode(', ', $this->names())
+                implode(', ', $this->names()),
             ));
         }
 

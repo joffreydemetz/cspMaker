@@ -134,7 +134,7 @@ final class Directives
             throw new CspMakerException(sprintf(
                 'Unknown CSP directive "%s". Known directives: %s.',
                 $name,
-                implode(', ', self::all())
+                implode(', ', self::all()),
             ));
         }
 

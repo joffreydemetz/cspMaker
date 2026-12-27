@@ -69,7 +69,7 @@ final class Source
         if (preg_match('/[;,\x00-\x1F\x7F]/', $token)) {
             throw new CspMakerException(sprintf(
                 'Invalid CSP token "%s": ";", "," and control characters are not allowed.',
-                addcslashes($token, "\0..\37\177")
+                addcslashes($token, "\0..\37\177"),
             ));
         }
     }

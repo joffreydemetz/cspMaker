@@ -140,39 +140,90 @@ class CspBuilder
     // -- per-directive sugar ----------------------------------------------
 
     /** Add sources to default-src. */
-    public function defaultSrc(string ...$s): self { return $this->add('default-src', $s); }
+    public function defaultSrc(string ...$s): self
+    {
+        return $this->add('default-src', $s);
+    }
     /** Add sources to script-src. */
-    public function scriptSrc(string ...$s): self { return $this->add('script-src', $s); }
+    public function scriptSrc(string ...$s): self
+    {
+        return $this->add('script-src', $s);
+    }
     /** Add sources to style-src. */
-    public function styleSrc(string ...$s): self { return $this->add('style-src', $s); }
+    public function styleSrc(string ...$s): self
+    {
+        return $this->add('style-src', $s);
+    }
     /** Add sources to img-src. */
-    public function imgSrc(string ...$s): self { return $this->add('img-src', $s); }
+    public function imgSrc(string ...$s): self
+    {
+        return $this->add('img-src', $s);
+    }
     /** Add sources to font-src. */
-    public function fontSrc(string ...$s): self { return $this->add('font-src', $s); }
+    public function fontSrc(string ...$s): self
+    {
+        return $this->add('font-src', $s);
+    }
     /** Add sources to connect-src. */
-    public function connectSrc(string ...$s): self { return $this->add('connect-src', $s); }
+    public function connectSrc(string ...$s): self
+    {
+        return $this->add('connect-src', $s);
+    }
     /** Add sources to frame-src. */
-    public function frameSrc(string ...$s): self { return $this->add('frame-src', $s); }
+    public function frameSrc(string ...$s): self
+    {
+        return $this->add('frame-src', $s);
+    }
     /** Add sources to child-src. */
-    public function childSrc(string ...$s): self { return $this->add('child-src', $s); }
+    public function childSrc(string ...$s): self
+    {
+        return $this->add('child-src', $s);
+    }
     /** Add sources to media-src. */
-    public function mediaSrc(string ...$s): self { return $this->add('media-src', $s); }
+    public function mediaSrc(string ...$s): self
+    {
+        return $this->add('media-src', $s);
+    }
     /** Add sources to object-src. */
-    public function objectSrc(string ...$s): self { return $this->add('object-src', $s); }
+    public function objectSrc(string ...$s): self
+    {
+        return $this->add('object-src', $s);
+    }
     /** Add sources to manifest-src. */
-    public function manifestSrc(string ...$s): self { return $this->add('manifest-src', $s); }
+    public function manifestSrc(string ...$s): self
+    {
+        return $this->add('manifest-src', $s);
+    }
     /** Add sources to worker-src. */
-    public function workerSrc(string ...$s): self { return $this->add('worker-src', $s); }
+    public function workerSrc(string ...$s): self
+    {
+        return $this->add('worker-src', $s);
+    }
     /** Add sources to base-uri. */
-    public function baseUri(string ...$s): self { return $this->add('base-uri', $s); }
+    public function baseUri(string ...$s): self
+    {
+        return $this->add('base-uri', $s);
+    }
     /** Add sources to form-action. */
-    public function formAction(string ...$s): self { return $this->add('form-action', $s); }
+    public function formAction(string ...$s): self
+    {
+        return $this->add('form-action', $s);
+    }
     /** Add sources to frame-ancestors. */
-    public function frameAncestors(string ...$s): self { return $this->add('frame-ancestors', $s); }
+    public function frameAncestors(string ...$s): self
+    {
+        return $this->add('frame-ancestors', $s);
+    }
     /** Add a report-uri endpoint (deprecated in CSP Level 3: add report-to next to it). */
-    public function reportUri(string $uri): self { return $this->add('report-uri', $uri); }
+    public function reportUri(string $uri): self
+    {
+        return $this->add('report-uri', $uri);
+    }
     /** Set the report-to group: one group only, the last one given wins. */
-    public function reportTo(string $group): self { return $this->add('report-to', $group); }
+    public function reportTo(string $group): self
+    {
+        return $this->add('report-to', $group);
+    }
 
     /**
      * Turn upgrade-insecure-requests on (or off with false).
@@ -264,19 +315,40 @@ class CspBuilder
     }
 
     /** Allow a Matomo instance (script, image, connect and frame sources). */
-    public function matomo(string $host): self { return $this->with('matomo', ['host' => $host]); }
+    public function matomo(string $host): self
+    {
+        return $this->with('matomo', ['host' => $host]);
+    }
     /** Allow Google Fonts (style-src, font-src). */
-    public function googleFonts(): self { return $this->with('googleFonts'); }
+    public function googleFonts(): self
+    {
+        return $this->with('googleFonts');
+    }
     /** Allow Google Analytics 4 without Ads features (Google's host list). */
-    public function googleAnalytics(): self { return $this->with('googleAnalytics'); }
+    public function googleAnalytics(): self
+    {
+        return $this->with('googleAnalytics');
+    }
     /** Allow Google Tag Manager (script-src, img-src, connect-src). */
-    public function googleTagManager(): self { return $this->with('googleTagManager'); }
+    public function googleTagManager(): self
+    {
+        return $this->with('googleTagManager');
+    }
     /** Allow YouTube embeds (frame-src, img-src). */
-    public function youtube(): self { return $this->with('youtube'); }
+    public function youtube(): self
+    {
+        return $this->with('youtube');
+    }
     /** Allow reCAPTCHA (script-src, frame-src, connect-src). */
-    public function recaptcha(): self { return $this->with('recaptcha'); }
+    public function recaptcha(): self
+    {
+        return $this->with('recaptcha');
+    }
     /** Allow Stripe.js and its frames (script-src, frame-src, connect-src). */
-    public function stripe(): self { return $this->with('stripe'); }
+    public function stripe(): self
+    {
+        return $this->with('stripe');
+    }
 
     // -- output ------------------------------------------------------------
 

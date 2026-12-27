@@ -39,7 +39,7 @@ final class PolicyTest extends TestCase
         $this->expectException(CspMakerException::class);
         $this->expectExceptionMessage(sprintf(
             'Unknown CSP directive "%s". Known directives: default-src, child-src, connect-src, font-src, frame-src, img-src, manifest-src, media-src, object-src, prefetch-src, script-src, script-src-elem, script-src-attr, style-src, style-src-elem, style-src-attr, worker-src, base-uri, form-action, frame-ancestors, report-uri, report-to, sandbox, require-trusted-types-for, trusted-types, upgrade-insecure-requests, block-all-mixed-content.',
-            $reported
+            $reported,
         ));
         (new Policy())->add($directive, 'self');
     }
@@ -102,31 +102,31 @@ final class PolicyTest extends TestCase
     {
         return [
             'add with no sources turns a standalone directive on' => [
-                static fn (Policy $p) => $p->add('upgrade-insecure-requests'),
+                static fn(Policy $p) => $p->add('upgrade-insecure-requests'),
                 'upgrade-insecure-requests;',
             ],
             'set with no sources turns a standalone directive on' => [
-                static fn (Policy $p) => $p->set('block-all-mixed-content'),
+                static fn(Policy $p) => $p->set('block-all-mixed-content'),
                 'block-all-mixed-content;',
             ],
             'null turns a standalone directive on' => [
-                static fn (Policy $p) => $p->add('upgrade-insecure-requests', null),
+                static fn(Policy $p) => $p->add('upgrade-insecure-requests', null),
                 'upgrade-insecure-requests;',
             ],
             'null in a merged map turns a standalone directive on' => [
-                static fn (Policy $p) => $p->merge(['upgrade-insecure-requests' => null]),
+                static fn(Policy $p) => $p->merge(['upgrade-insecure-requests' => null]),
                 'upgrade-insecure-requests;',
             ],
             'null on a sandbox is its strictest form' => [
-                static fn (Policy $p) => $p->merge(['sandbox' => null]),
+                static fn(Policy $p) => $p->merge(['sandbox' => null]),
                 'sandbox;',
             ],
             'null on a source list adds nothing' => [
-                static fn (Policy $p) => $p->add('script-src', 'self')->merge(['script-src' => null]),
+                static fn(Policy $p) => $p->add('script-src', 'self')->merge(['script-src' => null]),
                 "script-src 'self';",
             ],
             'add with no sources on a source list adds nothing' => [
-                static fn (Policy $p) => $p->add('default-src', 'self')->add('script-src'),
+                static fn(Policy $p) => $p->add('default-src', 'self')->add('script-src'),
                 "default-src 'self';",
             ],
         ];
@@ -142,43 +142,43 @@ final class PolicyTest extends TestCase
     {
         return [
             'sandbox true is its strictest form' => [
-                static fn (Policy $p) => $p->add('sandbox', true),
+                static fn(Policy $p) => $p->add('sandbox', true),
                 'sandbox;',
             ],
             'trusted-types empty string is its strictest form' => [
-                static fn (Policy $p) => $p->add('trusted-types', ''),
+                static fn(Policy $p) => $p->add('trusted-types', ''),
                 'trusted-types;',
             ],
             'sandbox empty list is its strictest form' => [
-                static fn (Policy $p) => $p->add('sandbox', []),
+                static fn(Policy $p) => $p->add('sandbox', []),
                 'sandbox;',
             ],
             'tokens added to a bare sandbox are kept' => [
-                static fn (Policy $p) => $p->add('sandbox', true)->add('sandbox', 'allow-scripts'),
+                static fn(Policy $p) => $p->add('sandbox', true)->add('sandbox', 'allow-scripts'),
                 'sandbox allow-scripts;',
             ],
             'true added to a sandbox keeps its tokens' => [
-                static fn (Policy $p) => $p->add('sandbox', 'allow-scripts')->add('sandbox', true),
+                static fn(Policy $p) => $p->add('sandbox', 'allow-scripts')->add('sandbox', true),
                 'sandbox allow-scripts;',
             ],
             'set true resets a sandbox to its strictest form' => [
-                static fn (Policy $p) => $p->add('sandbox', 'allow-scripts')->set('sandbox', true),
+                static fn(Policy $p) => $p->add('sandbox', 'allow-scripts')->set('sandbox', true),
                 'sandbox;',
             ],
             'removing the last sandbox token leaves its strictest form' => [
-                static fn (Policy $p) => $p->add('sandbox', 'allow-scripts')->remove('sandbox', 'allow-scripts'),
+                static fn(Policy $p) => $p->add('sandbox', 'allow-scripts')->remove('sandbox', 'allow-scripts'),
                 'sandbox;',
             ],
             'sandbox false is off' => [
-                static fn (Policy $p) => $p->add('sandbox', false),
+                static fn(Policy $p) => $p->add('sandbox', false),
                 '',
             ],
             'false removes an existing trusted-types, like a standalone directive' => [
-                static fn (Policy $p) => $p->add('trusted-types', 'default')->add('trusted-types', false),
+                static fn(Policy $p) => $p->add('trusted-types', 'default')->add('trusted-types', false),
                 '',
             ],
             'an empty report-uri is still dropped' => [
-                static fn (Policy $p) => $p->add('report-uri', true),
+                static fn(Policy $p) => $p->add('report-uri', true),
                 '',
             ],
         ];
@@ -267,7 +267,7 @@ final class PolicyTest extends TestCase
             . "worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /csp-report; "
             . "report-to csp-endpoint; sandbox allow-scripts; require-trusted-types-for 'script'; trusted-types default; "
             . 'upgrade-insecure-requests; block-all-mixed-content;',
-            $policy->build()
+            $policy->build(),
         );
     }
 
@@ -423,7 +423,7 @@ final class PolicyTest extends TestCase
     {
         $this->assertSame(
             "default-src 'self'; script-src https://cdn.example.com;",
-            (new Policy(['default-src' => 'self']))->set('script-src', 'https://cdn.example.com')->build()
+            (new Policy(['default-src' => 'self']))->set('script-src', 'https://cdn.example.com')->build(),
         );
     }
 
@@ -431,7 +431,7 @@ final class PolicyTest extends TestCase
     {
         $this->assertSame(
             "default-src 'self'; script-src https://cdn.example.com;",
-            (new Policy())->add('script-src', 'https://cdn.example.com')->add('default-src', 'self')->build()
+            (new Policy())->add('script-src', 'https://cdn.example.com')->add('default-src', 'self')->build(),
         );
     }
 
@@ -448,7 +448,7 @@ final class PolicyTest extends TestCase
 
         $this->assertSame(
             ["script-src does not include 'self' while default-src does — the site's own resources are blocked for it."],
-            $policy->lint()
+            $policy->lint(),
         );
     }
 
@@ -463,7 +463,7 @@ final class PolicyTest extends TestCase
                 "script-src has 'unsafe-inline' next to a nonce or hash — browsers that support them ignore 'unsafe-inline'.",
                 "style-src has 'unsafe-inline' next to a nonce or hash — browsers that support them ignore 'unsafe-inline'.",
             ],
-            $policy->lint()
+            $policy->lint(),
         );
     }
 

@@ -54,7 +54,7 @@ final class RegistryTest extends TestCase
 
     private static function integration(string $name, string $directive, string $source): Integration
     {
-        return new class($name, $directive, $source) implements Integration {
+        return new class ($name, $directive, $source) implements Integration {
             public function __construct(
                 private readonly string $integrationName,
                 private readonly string $directive,

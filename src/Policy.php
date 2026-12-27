@@ -328,7 +328,7 @@ class Policy
                 throw new CspMakerException(sprintf(
                     'Invalid sources for "%s": a string or a list of strings is expected, a nested %s was given.',
                     $canonical,
-                    get_debug_type($chunk)
+                    get_debug_type($chunk),
                 ));
             }
 
